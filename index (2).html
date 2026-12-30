@@ -1,0 +1,84 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة الرواتب الجزائرية</title>
+<meta name="claude:search" content="حاسبة رواتب جزائرية تحسب اقتطاع الضمان الاجتماعي والضريبة على الدخل IRG وصافي الأجر، ومن الصافي إلى الخام. Algerian salary calculator, net and gross, IRG and CNAS.">
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#12261f;--soft:#4f665d;--line:#c9d8d2;--acc:#0b6b4f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1a16;--card:#172621;--ink:#e7f2ed;--soft:#a3bab1;--line:#2d443b;--acc:#5fd0a8}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a16;--card:#172621;--ink:#e7f2ed;--soft:#a3bab1;--line:#2d443b;--acc:#5fd0a8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tahoma,Arial,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}h1{font-size:1.4rem;margin:8px 0 16px}
+label{display:block;margin:12px 0 4px;color:var(--soft)}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+input[type=checkbox]{width:auto;margin-inline-end:8px}
+table{width:100%;border-collapse:collapse;margin-top:16px;background:var(--card)}td{padding:10px;border-bottom:1px solid var(--line)}td+td{text-align:left;font-variant-numeric:tabular-nums;direction:ltr}
+tr.net td{font-size:1.3rem;font-weight:bold;color:var(--acc)}p{color:var(--soft);font-size:.85rem}
+button:disabled{opacity:.45;cursor:default}button{padding:10px 14px;margin-top:10px;border:0;border-radius:6px;background:var(--acc);color:var(--bg);font:inherit;cursor:pointer}
+textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.w{overflow-x:auto}#list td{white-space:nowrap;font-size:.85rem}#list button{margin:0;padding:2px 8px}
+@media print{#pay,body:not(.paid) #o{display:none!important}label,input,select,textarea,button,p,#msg,h2:not(#ph),.w,h1{display:none!important}:root,body,table{background:#fff!important;color:#000!important}tr.net td{color:#000}}
+</style></head><body><main>
+<h1>حاسبة الرواتب الجزائرية</h1>
+<label for="co">اسم المؤسسة</label><input id="co">
+<label for="mo">الشهر</label><input id="mo" type="month" value="2027-01">
+<label for="nm">اسم العامل</label><input id="nm">
+<label for="jb">المنصب</label><input id="jb">
+<label for="m">طريقة الحساب</label><select id="m"><option value="g">من الأجر الخام إلى الصافي</option><option value="n">من الصافي المطلوب إلى الأجر الخام</option></select>
+<label for="s" id="sl">الأجر الخاضع للضمان الاجتماعي (دج)</label><input id="s" type="number" min="0" inputmode="decimal" value="80000">
+<label for="a">منح خاضعة للضريبة فقط، مثل السلة والنقل (دج)</label><input id="a" type="number" min="0" inputmode="decimal" value="0">
+<label for="f">مبالغ معفاة، مثل المنح العائلية (دج)</label><input id="f" type="number" min="0" inputmode="decimal" value="0">
+<label for="c">الفئة</label><select id="c"><option value="0">أجير عادي</option><option value="1">معاق أو متقاعد (تخفيض خاص)</option></select>
+<label><input id="r" type="checkbox">تقريب الوعاء الضريبي إلى العشرة الأدنى</label>
+<h2 id="ph">كشف الراتب</h2><table id="o" aria-live="polite"></table>
+<div id="pay"><h2>تفعيل النسخة الكاملة: 1000 دج</h2>
+<p>الحساب مجاني. للحفظ والطباعة والاسترجاع ادفع 1000 دج إلى حساب بريد الجزائر (RIP):</p>
+<input readonly dir="ltr" value="00799999001763859361" aria-label="رقم الحساب">
+<p>ثم أرسل صورة الوصل ورقم جهازك إلى: <b>الهاتف وواتساب: <a href="tel:+213790729883" dir="ltr" style="color:var(--acc)">0790729883</a></b><br><a href="https://wa.me/213790729883" target="_blank" rel="noopener" style="color:var(--acc)">مراسلتي على واتساب</a></p>
+<label for="dev">رقم جهازك</label><input id="dev" readonly dir="ltr">
+<label for="key">رمز التفعيل</label><input id="key" dir="ltr">
+<button id="act">تفعيل</button><div id="pm" role="status"></div></div>
+<button id="add">حفظ العامل في كشف الشهر</button><div id="msg" role="status"></div>
+<h2>ملخص المؤسسة</h2><div class="w"><table id="list"></table></div>
+<h2>نسخة احتياطية</h2><textarea id="bk" rows="3" dir="ltr" aria-label="نص النسخة الاحتياطية"></textarea>
+<button id="exp">إظهار النسخة لنسخها</button> <button id="imp">استرجاع من النص</button>
+<button onclick="window.print()">طباعة كشف الراتب</button>
+<p>البيانات محفوظة في متصفح هذا الجهاز فقط.</p>
+<p>القواعد: ضمان اجتماعي 9% للعامل و26% لرب العمل، وسلم المادة 104 (قانون المالية 2022)، مع تخفيض 40% (من 1000 إلى 1500 دج) وإعفاء حتى 30000 دج. لا تشمل: المنح غير الشهرية، تخفيض مناطق الجنوب، والأنظمة الخاصة. راجع محاسبك قبل اعتماد كشف رسمي.</p>
+</main><script>
+function irg(b,sp,r){if(r)b=Math.floor(b/10)*10;if(b<=30000)return 0;
+let t=0;[[20000,40000,.23],[40000,80000,.27],[80000,160000,.30],[160000,320000,.33],[320000,Infinity,.35]].forEach(([l,h,x])=>{if(b>l)t+=(Math.min(b,h)-l)*x});
+let v=t-Math.min(1500,Math.max(1000,t*.4));
+if(sp&&b<42500)v=v*93/61-81213/41;else if(!sp&&b<35000)v=v*137/51-27925/8;
+return Math.round(Math.max(0,v)*100)/100}
+function calc(s,a,f,sp,r){const cn=Math.round(s*9)/100,base=s-cn+a,i=irg(base,sp,r);return{s,a,f,cn,base,i,net:base-i+f,emp:s*.26}}
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' DA';
+function run(){const num=id=>Math.max(0,+$(id).value||0),n=$('m').value==='n',a=num('a'),f=num('f'),sp=$('c').value==='1',r=$('r').checked;
+let s=num('s');$('sl').textContent=n?'الأجر الصافي المطلوب (دج)':'الأجر الخاضع للضمان الاجتماعي (دج)';
+if(n){let lo=0,hi=(s+1)*3;for(let k=0;k<60;k++){const md=(lo+hi)/2;calc(md,a,f,sp,r).net<s?lo=md:hi=md}
+if(calc(0,a,f,sp,r).net>s){$('o').innerHTML='<tr><td>المنح وحدها أكبر من الصافي المطلوب. خفّض المنح أو ارفع الصافي.</td></tr>';cur=null;return}s=Math.round(hi*100)/100}
+const x=calc(s,a,f,sp,r);
+cur=x;$('o').innerHTML=[['المؤسسة',$('co').value||'—'],['الشهر',$('mo').value],['العامل',$('nm').value||'—'],['المنصب',$('jb').value||'—'],['الأجر الخاضع للضمان',x.s],['منح خاضعة للضريبة فقط',a],['مبالغ معفاة',f],['الضمان الاجتماعي 9%',x.cn],['الوعاء الضريبي',x.base],['الضريبة IRG',x.i],['الصافي المدفوع',x.net,'net'],['اشتراك رب العمل 26%',x.emp],['التكلفة الإجمالية على المؤسسة',x.s+a+f+x.emp]].map(([l,v,c])=>`<tr class="${c||''}"><td>${l}</td><td>${typeof v==='number'?fmt(v):esc(v)}</td></tr>`).join('')}
+let cur=null,L=[];const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),say=t=>$('msg').textContent=t;
+const valid=d=>Array.isArray(d)&&d.every(e=>e&&typeof e.n==='string'&&typeof e.mo==='string'&&['net','i','cn','cost'].every(k=>Number.isFinite(e[k])));
+try{const d=JSON.parse(localStorage.getItem('pay'));if(valid(d))L=d}catch(e){}
+function save(){try{localStorage.setItem('pay',JSON.stringify(L))}catch(e){say('تعذر الحفظ في هذا المتصفح. انسخ النسخة الاحتياطية.')}}
+function show(){const R=L.filter(e=>e.mo===$('mo').value),sum=k=>R.reduce((t,e)=>t+e[k],0);
+$('list').innerHTML=R.length?'<tr><td>العامل</td><td>الصافي</td><td>IRG</td><td>ضمان العامل</td><td>التكلفة</td><td></td></tr>'+R.map(e=>`<tr><td>${esc(e.n)}</td><td>${fmt(e.net)}</td><td>${fmt(e.i)}</td><td>${fmt(e.cn)}</td><td>${fmt(e.cost)}</td><td><button data-i="${L.indexOf(e)}">حذف</button></td></tr>`).join('')+`<tr><td>المجموع</td><td>${fmt(sum('net'))}</td><td>${fmt(sum('i'))}</td><td>${fmt(sum('cn'))}</td><td>${fmt(sum('cost'))}</td><td></td></tr>`:'<tr><td>لا يوجد عمال في هذا الشهر. املأ البيانات واضغط حفظ.</td></tr>'}
+$('add').onclick=()=>{const n=$('nm').value.trim(),mo=$('mo').value;if(!cur||!n||!mo){say('أدخل اسم العامل والشهر وأجراً صحيحاً.');return}
+const e={n,mo,net:cur.net,i:cur.i,cn:cur.cn,cost:cur.s+cur.a+cur.f+cur.emp},k=L.findIndex(q=>q.n===n&&q.mo===mo);k<0?L.push(e):L[k]=e;say(k<0?'تم الحفظ.':'تم تحديث بيانات العامل.');save();show()};
+$('list').onclick=ev=>{const i=ev.target.dataset.i;if(i!==undefined){L.splice(+i,1);save();show()}};
+$('exp').onclick=()=>{$('bk').value=JSON.stringify(L);$('bk').select()};
+$('imp').onclick=()=>{try{const d=JSON.parse($('bk').value);if(!valid(d))throw 0;L=d;save();show();say('تم الاسترجاع.')}catch(e){say('النص غير صالح. الصق النسخة الاحتياطية كاملة.')}};
+$('mo').addEventListener('input',show);show();
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',run));run()}
+
+(async()=>{const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let paid=false;const lock=['add','imp'];const pr=document.querySelector('[onclick="window.print()"]');
+const set=v=>{paid=v;document.body.classList.toggle('paid',v);[...lock.map(i=>document.getElementById(i)),pr].forEach(b=>b.disabled=!v);if(v)document.getElementById('pay').hidden=true};
+set(false);let id=get('dev');if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');put('dev',id)}
+document.getElementById('dev').value=id;
+const K=await crypto.subtle.importKey('jwk',{"kty":"EC","x":"0C6AZ7rZ4nTZMQATa2ojMwGQIWldQICbGcmj5s0cqts","y":"kr7-Asi8Q-x_XS0IVzW8F8hzOSAzyknFowjtY7n4Q70","crv":"P-256"},{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+const ok=async s=>{try{return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},K,Uint8Array.from(atob(s),c=>c.charCodeAt(0)),new TextEncoder().encode(id))}catch(e){return false}};
+if(await ok(get('lic')||''))set(true);
+document.getElementById('act').onclick=async()=>{const s=document.getElementById('key').value.trim();if(await ok(s)){put('lic',s);set(true)}else document.getElementById('pm').textContent='الرمز غير صحيح لهذا الجهاز. انسخه كاملاً.'}})();
+</script></body></html>
